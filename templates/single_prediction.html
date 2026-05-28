@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Predict — Diabetes Risk Predictor{% endblock %}
+
+{% block content %}
+
+<div class="predict-container">
+    <div class="predict-wrapper">
+
+        <!-- ══════════ PREDICTION FORM ══════════ -->
+        <div class="form-card">
+            <h2>🩺 Enter Your Health Data</h2>
+            <p class="form-subtitle">Fill in the 8 parameters below to get your diabetes risk assessment</p>
+
+            <form method="POST" action="{{ url_for('predict') }}" id="predictForm">
+                <div class="form-grid">
+
+                    <!-- Pregnancies -->
+                    <div class="form-group">
+                        <label for="pregnancies">
+                            <span class="label-icon">🤰</span> Pregnancies
+                        </label>
+                        <input type="number" id="pregnancies" name="pregnancies"
+                               placeholder="e.g. 2" min="0" max="20" step="1" required
+                               value="{{ result.input_data['Pregnancies']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">Number of times pregnant (0–17)</span>
+                    </div>
+
+                    <!-- Glucose -->
+                    <div class="form-group">
+                        <label for="glucose">
+                            <span class="label-icon">🍬</span> Glucose (mg/dL)
+                        </label>
+                        <input type="number" id="glucose" name="glucose"
+                               placeholder="e.g. 120" min="0" max="300" step="0.1" required
+                               value="{{ result.input_data['Glucose (mg/dL)']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">Plasma glucose concentration (normal: 70–140)</span>
+                    </div>
+
+                    <!-- Blood Pressure -->
+                    <div class="form-group">
+                        <label for="blood_pressure">
+                            <span class="label-icon">💓</span> Blood Pressure (mm Hg)
+                        </label>
+                        <input type="number" id="blood_pressure" name="blood_pressure"
+                               placeholder="e.g. 72" min="0" max="200" step="0.1" required
+                               value="{{ result.input_data['Blood Pressure (mm Hg)']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">Diastolic blood pressure (normal: 60–80)</span>
+                    </div>
+
+                    <!-- Skin Thickness -->
+                    <div class="form-group">
+                        <label for="skin_thickness">
+                            <span class="label-icon">📏</span> Skin Thickness (mm)
+                        </label>
+                        <input type="number" id="skin_thickness" name="skin_thickness"
+                               placeholder="e.g. 29" min="0" max="120" step="0.1" required
+                               value="{{ result.input_data['Skin Thickness (mm)']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">Triceps skin fold thickness (normal: 10–50)</span>
+                    </div>
+
+                    <!-- Insulin -->
+                    <div class="form-group">
+                        <label for="insulin">
+                            <span class="label-icon">💉</span> Insulin (μU/mL)
+                        </label>
+                        <input type="number" id="insulin" name="insulin"
+                               placeholder="e.g. 80" min="0" max="900" step="0.1" required
+                               value="{{ result.input_data['Insulin (μU/mL)']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">2-hour serum insulin (normal: 16–166)</span>
+                    </div>
+
+                    <!-- BMI -->
+                    <div class="form-group">
+                        <label for="bmi">
+                            <span class="label-icon">⚖️</span> BMI (kg/m²)
+                        </label>
+                        <input type="number" id="bmi" name="bmi"
+                               placeholder="e.g. 32.0" min="0" max="80" step="0.1" required
+                               value="{{ result.input_data['BMI (kg/m²)']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">Body Mass Index (normal: 18.5–24.9)</span>
+                    </div>
+
+                    <!-- Diabetes Pedigree Function -->
+                    <div class="form-group">
+                        <label for="dpf">
+                            <span class="label-icon">🧬</span> Diabetes Pedigree Function
+                        </label>
+                        <input type="number" id="dpf" name="dpf"
+                               placeholder="e.g. 0.47" min="0" max="3" step="0.001" required
+                               value="{{ result.input_data['Diabetes Pedigree Function']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">Family history score (range: 0.08–2.42)</span>
+                    </div>
+
+                    <!-- Age -->
+                    <div class="form-group">
+                        <label for="age">
+                            <span class="label-icon">🎂</span> Age (years)
+                        </label>
+                        <input type="number" id="age" name="age"
+                               placeholder="e.g. 33" min="1" max="120" step="1" required
+                               value="{{ result.input_data['Age (years)']|default('', true) if result and result.input_data else '' }}">
+                        <span class="form-hint">Patient age in years</span>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="form-submit">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            🔍 Predict Diabetes Risk
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ══════════ RESULT ══════════ -->
+        {% if result %}
+            {% if result.error %}
+                <div class="result-error">
+                    <strong>⚠️ Error:</strong> {{ result.error }}
+                </div>
+            {% else %}
+                <div class="result-card {{ 'positive' if result.prediction == 1 else 'negative' }}" id="resultCard">
+
+                    <!-- Icon & Label -->
+                    <div class="result-icon">
+                        {{ '⚠️' if result.prediction == 1 else '✅' }}
+                    </div>
+                    <div class="result-label">{{ result.label }}</div>
+                    <div class="risk-tag">
+                        {{ '🔴' if result.prediction == 1 else '🟢' }}
+                        {{ result.risk_level }}
+                    </div>
+
+                    <!-- Risk Gauge -->
+                    <div class="risk-gauge">
+                        <div class="gauge-label-row">
+                            <span>Low Risk</span>
+                            <span>High Risk</span>
+                        </div>
+                        <div class="gauge-track">
+                            <div class="gauge-fill {{ 'high' if result.diabetes_probability > 60 else ('med' if result.diabetes_probability > 35 else 'low') }}"
+                                 id="gaugeFill"
+                                 style="width: 0%;"
+                                 data-width="{{ result.diabetes_probability }}%">
+                            </div>
+                        </div>
+                        <div class="gauge-percentage">
+                            Diabetes Probability: <strong>{{ result.diabetes_probability }}%</strong>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation -->
+                    <div class="recommendation">
+                        {% if result.prediction == 1 %}
+                            <strong>💡 Recommendation:</strong> Your results suggest an elevated diabetes risk.
+                            Please consult a healthcare professional for proper diagnosis.
+                            Maintain a balanced diet, exercise regularly, and monitor your blood sugar levels.
+                        {% else %}
+                            <strong>💡 Great News:</strong> Your results suggest a low diabetes risk.
+                            Continue maintaining a healthy lifestyle with regular exercise and a balanced diet.
+                            Schedule periodic health check-ups to stay on track.
+                        {% endif %}
+                    </div>
+
+                    <!-- Input Summary -->
+                    <div class="input-summary">
+                        <h4>📋 Your Input Summary</h4>
+                        <div class="summary-grid">
+                            {% for key, value in result.input_data.items() %}
+                                <div class="summary-item">
+                                    <span class="item-label">{{ key }}</span>
+                                    <span class="item-value">{{ value }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Try Again -->
+                    <div style="margin-top: 2rem;">
+                        <a href="{{ url_for('predict') }}" class="btn btn-teal">
+                            🔄 Try Another Prediction
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Animate the risk gauge bar on load
+    window.addEventListener('DOMContentLoaded', () => {
+        const fill = document.getElementById('gaugeFill');
+        if (fill) {
+            setTimeout(() => {
+                fill.style.width = fill.getAttribute('data-width');
+            }, 300);
+        }
+
+        // Scroll to result if present
+        const resultCard = document.getElementById('resultCard');
+        if (resultCard) {
+            setTimeout(() => {
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
+        }
+    });
+</script>
+{% endblock %}

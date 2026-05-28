@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}About the Model — Diabetes Risk Predictor{% endblock %}
+
+{% block content %}
+
+<section class="section" style="padding-top: 7rem;">
+
+    <!-- ══════════ MODEL INFO ══════════ -->
+    <div class="model-info-card reveal">
+        <h2>🧬 About Our Prediction Model</h2>
+        <p>
+            This model is trained on the <strong>Pima Indians Diabetes Dataset</strong> — a well-known
+            medical dataset containing diagnostic measurements of 768 female patients
+            of Pima Indian heritage, aged 21 and above.
+        </p>
+        <div class="metrics-row">
+            <div class="metric-badge">
+                <span class="metric-value">79.7%</span>
+                <span class="metric-name">Test Accuracy</span>
+            </div>
+            <div class="metric-badge">
+                <span class="metric-value">0.86</span>
+                <span class="metric-name">ROC-AUC Score</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ PIPELINE ══════════ -->
+    <h2 class="section-title reveal">ML Pipeline</h2>
+    <p class="section-subtitle reveal">Here's how the model was built, step by step</p>
+
+    <div class="steps-grid reveal">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <div class="step-icon">🧹</div>
+            <h3>Data Cleaning</h3>
+            <p>Zero values in Glucose, BP, Skin Thickness, Insulin, and BMI were replaced with column means — since 0 is medically impossible.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <div class="step-icon">📐</div>
+            <h3>Standardization</h3>
+            <p>All features were scaled using StandardScaler so that every feature contributes equally to the model (mean = 0, std = 1).</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <div class="step-icon">🎯</div>
+            <h3>Model Training</h3>
+            <p>Logistic Regression with GridSearchCV hyperparameter tuning. Best params: C=1.0, penalty=L2, solver=liblinear.</p>
+        </div>
+    </div>
+
+    <!-- ══════════ FEATURES ══════════ -->
+    <div style="margin-top: 4rem;">
+        <h2 class="section-title reveal">8 Health Parameters</h2>
+        <p class="section-subtitle reveal">Each feature plays a role in predicting diabetes risk</p>
+
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="card-icon">🤰</div>
+                <h3>Pregnancies</h3>
+                <p>Number of times pregnant. Higher count can increase risk.</p>
+                <span class="feature-range">Range: 0 – 17</span>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="card-icon">🍬</div>
+                <h3>Glucose</h3>
+                <p>Plasma glucose concentration (2-hour oral glucose tolerance test).</p>
+                <span class="feature-range">Normal: 70 – 140 mg/dL</span>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="card-icon">💓</div>
+                <h3>Blood Pressure</h3>
+                <p>Diastolic blood pressure measured in mm Hg.</p>
+                <span class="feature-range">Normal: 60 – 80 mm Hg</span>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="card-icon">📏</div>
+                <h3>Skin Thickness</h3>
+                <p>Triceps skin fold thickness in mm — indicates body fat.</p>
+                <span class="feature-range">Normal: 10 – 50 mm</span>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="card-icon">💉</div>
+                <h3>Insulin</h3>
+                <p>2-hour serum insulin level in μU/mL.</p>
+                <span class="feature-range">Normal: 16 – 166 μU/mL</span>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="card-icon">⚖️</div>
+                <h3>BMI</h3>
+                <p>Body Mass Index — weight in kg / (height in m)².</p>
+                <span class="feature-range">Normal: 18.5 – 24.9 kg/m²</span>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="card-icon">🧬</div>
+                <h3>Diabetes Pedigree Function</h3>
+                <p>Scores the likelihood of diabetes based on family history.</p>
+                <span class="feature-range">Range: 0.08 – 2.42</span>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="card-icon">🎂</div>
+                <h3>Age</h3>
+                <p>Age of the patient in years. Risk increases with age.</p>
+                <span class="feature-range">Range: 21 – 81 years</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ CTA ══════════ -->
+    <div style="text-align: center; margin-top: 3rem;" class="reveal">
+        <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+            Try the Predictor →
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}
